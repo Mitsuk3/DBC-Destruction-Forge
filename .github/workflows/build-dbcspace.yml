@@ -35,6 +35,8 @@ jobs:
       - name: Preparar projeto ForgeGradle 1.2
         working-directory: dbcspace
         run: |
+          cp ../dbcspace-patches/SpaceSky.java src/main/java/dbcspace/SpaceSky.java
+          cp ../dbcspace-patches/SpaceProvider.java src/main/java/dbcspace/SpaceProvider.java
           echo "rootProject.name = 'dbcspace'" > settings.gradle
           cat > build.gradle <<'EOF'
           buildscript {
