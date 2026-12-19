@@ -43,6 +43,16 @@ jobs:
               s = p.read_text(encoding='utf-8')
               p.write_text(s.replace(r'[\p{InCombiningDiacriticalMarks}]', r'[\\p{InCombiningDiacriticalMarks}]'), encoding='utf-8')
           PYFIX
+      - name: Corrigir construtor protegido de Block
+        working-directory: dbcbeyond-1.7.10
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = next(Path('src').rglob('ModBlocks.java'))
+          s = p.read_text(encoding='utf-8')
+          assert 'new Block(mat).setBlockName' in s
+          p.write_text(s.replace('new Block(mat).setBlockName', 'new Block(mat) {}.setBlockName'), encoding='utf-8')
+          PY
       - name: Compilar
         working-directory: dbcbeyond-1.7.10
         run: /tmp/gradle-2.14.1/bin/gradle setupCIWorkspace build --stacktrace --no-daemon
