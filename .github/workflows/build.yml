@@ -18,7 +18,7 @@ jobs:
         run: unzip -o DBC-KiTerrainDestruction-1.7.10-v2.0.0.zip
       - name: Instalar Gradle
         run: |
-          curl -fL --retry 3 https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o /tmp/gradle.zip
+          curl -fL --retry 3 https://services.gradle.org/distributions/gradle-4.10.3-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
       - name: Corrigir URLs antigas do ForgeGradle
         working-directory: DBC-KiTerrainDestruction-1.7.10
@@ -45,7 +45,7 @@ jobs:
           PYFIX
       - name: Compilar
         working-directory: DBC-KiTerrainDestruction-1.7.10
-        run: /tmp/gradle-2.14.1/bin/gradle setupCIWorkspace build --stacktrace --no-daemon
+        run: /tmp/gradle-4.10.3/bin/gradle setupCIWorkspace build --stacktrace --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: DBC-KiTerrainDestruction-v2-JAR
