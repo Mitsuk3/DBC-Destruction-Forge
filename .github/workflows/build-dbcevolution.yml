@@ -40,6 +40,10 @@ jobs:
           sed -i "s/ForgeGradle:1.2-SNAPSHOT/ForgeGradle:2.1-SNAPSHOT/" build.gradle
           # ForgeGradle 2.x registra o plugin com o identificador totalmente qualificado.
           sed -i "s/apply plugin: 'forge'/apply plugin: 'net.minecraftforge.gradle.forge'/" build.gradle
+          # ForgeGradle 2.1 exige um canal de mappings MCP explícito.
+          if ! grep -q 'mappings[[:space:]]*=' build.gradle; then
+            sed -i '/minecraft[[:space:]]*{/a\    mappings = "stable_12"' build.gradle
+          fi
           echo "rootProject.name = 'DBCEvolution-1.7.10'" > settings.gradle
           grep -n "ForgeGradle" build.gradle
 
