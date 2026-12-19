@@ -23,6 +23,26 @@ jobs:
           gradle-version: '8.10.2'
       - name: Extrair projeto
         run: unzip -o playeranimator-1.7.10-github.zip -d playeranimator
+      - name: Corrigir repositorio RetroFuturaGradle
+        working-directory: playeranimator
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('settings.gradle')
+          s = p.read_text()
+          s = s.replace('https://nexus.gtnewhorizons.com/repository/public/', 'https://nexus.gtnewhorizons.com/repository/public/')
+          s = s.replace('    repositories {', '''    resolutionStrategy {
+                  eachPlugin {
+                      if (requested.id.id == 'com.gtnewhorizons.retrofuturagradle') {
+                          useModule("com.gtnewhorizons:retrofuturagradle:" + requested.version)
+                      }
+                  }
+              }
+              repositories {
+                  maven { url = 'https://nexus.gtnewhorizons.com/repository/releases/' }
+          ''', 1)
+          p.write_text(s)
+          PY
       - name: Compilar
         working-directory: playeranimator
         run: gradle build --no-daemon --stacktrace
