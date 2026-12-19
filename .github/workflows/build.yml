@@ -2,7 +2,7 @@ name: Compilar DBC Destruction
 on:
   push:
     paths:
-      - 'DBCDestruction-src.zip'
+      - 'DBC-KiDestruction*.zip'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 jobs:
@@ -16,31 +16,15 @@ jobs:
           java-version: '8'
       - name: Extrair projeto
         run: |
-          mkdir -p dbc-project
-          unzip -o DBCDestruction-src.zip -d dbc-project
-          cat > dbc-project/build.gradle <<'GRADLE'
-          buildscript {
-              repositories {
-                  mavenCentral()
-                  maven { url 'https://maven.minecraftforge.net/' }
-              }
-              dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:1.2-SNAPSHOT' }
-          }
-          apply plugin: 'forge'
-          version = '1.0.0'
-          group = 'com.dbcdestruction'
-          archivesBaseName = 'DBCDestruction'
-          minecraft {
-              version = '1.7.10-10.13.4.1614-1.7.10'
-              runDir = 'run'
-          }
-          GRADLE
+          archive=$(find . -maxdepth 1 -name 'DBC-KiDestruction*.zip' | sort -V | tail -1)
+          test -n "$archive"
+          unzip -o "$archive"
       - name: Instalar Gradle
         run: |
           curl -fL --retry 3 https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
       - name: Corrigir URLs antigas do ForgeGradle
-        working-directory: dbc-project
+        working-directory: DBC-KiDestruction
         run: |
           python3 - <<'PYFIX'
           import json, urllib.request
@@ -63,10 +47,10 @@ jobs:
               p.write_text(s.replace(r'[\p{InCombiningDiacriticalMarks}]', r'[\\p{InCombiningDiacriticalMarks}]'), encoding='utf-8')
           PYFIX
       - name: Compilar
-        working-directory: dbc-project
+        working-directory: DBC-KiDestruction
         run: /tmp/gradle-2.14.1/bin/gradle setupCIWorkspace build --stacktrace --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: DBCDestruction-JAR
-          path: dbc-project/build/libs/*.jar
+          name: DBC-KiDestruction-JAR
+          path: DBC-KiDestruction/build/libs/*.jar
           if-no-files-found: error
