@@ -1,8 +1,8 @@
-name: Compilar DBC Oozaru Remodel
+name: Compilar Sugestao de Comandos
 on:
   push:
     paths:
-      - 'dbc-oozaru-remodel-1.7.10.zip'
+      - 'SugestaoComandos-1.7.10.zip'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 jobs:
@@ -15,13 +15,13 @@ jobs:
           distribution: temurin
           java-version: '8'
       - name: Extrair projeto
-        run: unzip -o dbc-oozaru-remodel-1.7.10.zip
+        run: unzip -o SugestaoComandos-1.7.10.zip
       - name: Instalar Gradle
         run: |
-          curl -fL --retry 3 https://services.gradle.org/distributions/gradle-4.10.3-bin.zip -o /tmp/gradle.zip
+          curl -fL --retry 3 https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
       - name: Corrigir URLs antigas do ForgeGradle
-        working-directory: dbc-oozaru-remodel
+        working-directory: SugestaoComandos
         run: |
           python3 - <<'PYFIX'
           import json, urllib.request
@@ -44,10 +44,10 @@ jobs:
               p.write_text(s.replace(r'[\p{InCombiningDiacriticalMarks}]', r'[\\p{InCombiningDiacriticalMarks}]'), encoding='utf-8')
           PYFIX
       - name: Compilar
-        working-directory: dbc-oozaru-remodel
-        run: /tmp/gradle-4.10.3/bin/gradle setupCIWorkspace build --stacktrace --no-daemon
+        working-directory: SugestaoComandos
+        run: /tmp/gradle-2.14.1/bin/gradle setupCIWorkspace build --stacktrace --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: DBC-Oozaru-Remodel-JAR
-          path: dbc-oozaru-remodel/build/libs/*.jar
+          name: SugestaoComandos-JAR
+          path: SugestaoComandos/build/libs/*.jar
           if-no-files-found: error
