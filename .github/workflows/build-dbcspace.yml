@@ -2,7 +2,7 @@ name: Compilar DBC Space Travel Forge 1.7.10
 on:
   push:
     paths:
-      - 'dbcspace-mod-src.zip.b64'
+      - 'dbcspace-src-part-*.b64'
       - '.github/workflows/build-dbcspace.yml'
   workflow_dispatch:
 
@@ -18,10 +18,13 @@ jobs:
           distribution: temurin
           java-version: '8'
 
-      - name: Recuperar fontes
+      - name: Recuperar e validar fontes
         run: |
-          base64 -d dbcspace-mod-src.zip.b64 > dbcspace-mod-src.zip
-          unzip -o dbcspace-mod-src.zip -d dbcspace
+          cat dbcspace-src-part-0.b64 dbcspace-src-part-1.b64 dbcspace-src-part-2.b64 dbcspace-src-part-3.b64 dbcspace-src-part-4.b64 > /tmp/dbcspace-source.b64
+          base64 -d /tmp/dbcspace-source.b64 > /tmp/dbcspace-mod-src.zip
+          unzip -t /tmp/dbcspace-mod-src.zip
+          mkdir -p dbcspace
+          unzip -o /tmp/dbcspace-mod-src.zip -d dbcspace
 
       - name: Instalar Gradle 2.14.1
         run: |
