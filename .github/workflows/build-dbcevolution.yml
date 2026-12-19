@@ -46,6 +46,7 @@ jobs:
           fi
           echo "rootProject.name = 'DBCEvolution-1.7.10'" > settings.gradle
           grep -n "ForgeGradle" build.gradle
+          grep -n "mappings" build.gradle
 
       - name: Compilar e validar JAR
         working-directory: DBC-Evolution-1.7.10
