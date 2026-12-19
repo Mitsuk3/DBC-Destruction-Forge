@@ -1,4 +1,4 @@
-name: Compilar Player Animator 1.7.10
+name: Compilar Player Animator ForgeGradle
 on:
   push:
     paths:
@@ -14,38 +14,60 @@ jobs:
         with:
           distribution: temurin
           java-version: '8'
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.10.2'
       - name: Extrair projeto
         run: unzip -o playeranimator-1.7.10-github.zip -d playeranimator
-      - name: Corrigir repositorio RetroFuturaGradle
+      - name: Instalar Gradle
+        run: |
+          curl -fL --retry 3 https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+      - name: Migrar build
         working-directory: playeranimator
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('settings.gradle')
-          s = p.read_text()
-          s = s.replace('https://nexus.gtnewhorizons.com/repository/public/', 'https://nexus.gtnewhorizons.com/repository/public/')
-          s = s.replace('    repositories {', '''    resolutionStrategy {
-                  eachPlugin {
-                      if (requested.id.id == 'com.gtnewhorizons.retrofuturagradle') {
-                          useModule("com.gtnewhorizons:retrofuturagradle:" + requested.version)
-                      }
-                  }
-              }
+          echo "rootProject.name = 'playeranimator1710'" > settings.gradle
+          cat > build.gradle <<'EOF'
+          buildscript {
               repositories {
-                  maven { url = 'https://nexus.gtnewhorizons.com/repository/releases/' }
-          ''', 1)
-          p.write_text(s)
+                  mavenCentral()
+                  maven { url = 'https://maven.minecraftforge.net/' }
+              }
+              dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:1.2-SNAPSHOT' }
+          }
+          apply plugin: 'forge'
+          group = 'com.seuusuario.playeranimator1710'
+          version = '1.0.0'
+          archivesBaseName = 'playeranimator1710'
+          sourceCompatibility = targetCompatibility = '1.8'
+          minecraft {
+              version = '1.7.10-10.13.4.1614-1.7.10'
+              runDir = 'run'
+          }
+          tasks.withType(JavaCompile) { options.encoding = 'UTF-8' }
+          processResources {
+              inputs.property 'version', project.version
+              inputs.property 'mcversion', '1.7.10'
+              from(sourceSets.main.resources.srcDirs) {
+                  include 'mcmod.info'
+                  expand version: project.version, mcversion: '1.7.10'
+              }
+              from(sourceSets.main.resources.srcDirs) { exclude 'mcmod.info' }
+          }
+          EOF
+          python3 - <<'PY'
+          import json, urllib.request
+          def get(url):
+              with urllib.request.urlopen(url, timeout=60) as r:
+                  return json.load(r)
+          manifest = get('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json')
+          meta = get(next(v['url'] for v in manifest['versions'] if v['id'] == '1.7.10'))
+          with open('build.gradle', 'a') as f:
+              for side in ('client', 'server'):
+                  url = meta['downloads'][side]['url']
+                  task = 'download' + side.capitalize()
+                  f.write("\nafterEvaluate { tasks.matching { it.name in ['%s', '%sJar'] }.all { t -> t.actions.clear(); t.doLast { def dest = t.outputs.files.singleFile; dest.parentFile.mkdirs(); new URL('%s').withInputStream { input -> dest.withOutputStream { out -> out << input } } } } }\n" % (task, task, url))
           PY
       - name: Compilar
         working-directory: playeranimator
-        run: gradle build --no-daemon --stacktrace
+        run: /tmp/gradle-2.14.1/bin/gradle setupCIWorkspace build --stacktrace --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: playeranimator1710-jar
