@@ -25,8 +25,7 @@ jobs:
           base64 -d /tmp/dbcspace-source.b64 > /tmp/dbcspace-mod-src.zip
           test "$(wc -c < /tmp/dbcspace-mod-src.zip)" -eq 9574
           unzip -t /tmp/dbcspace-mod-src.zip
-          mkdir -p dbcspace
-          unzip -o /tmp/dbcspace-mod-src.zip -d dbcspace
+          unzip -o /tmp/dbcspace-mod-src.zip -d .
 
       - name: Instalar Gradle 2.14.1
         run: |
@@ -92,9 +91,13 @@ jobs:
                   )
           PY
 
-      - name: Compilar JAR
+      - name: Compilar e validar JAR
         working-directory: dbcspace
-        run: /tmp/gradle-2.14.1/bin/gradle setupCIWorkspace build --stacktrace --no-daemon
+        run: |
+          /tmp/gradle-2.14.1/bin/gradle setupCIWorkspace build --stacktrace --no-daemon
+          test -s build/libs/dbcspace-0.1.jar
+          jar tf build/libs/dbcspace-0.1.jar | tee /tmp/dbcspace-jar-contents.txt
+          grep -q '^dbcspace/DBCSpaceMod.class$' /tmp/dbcspace-jar-contents.txt
 
       - name: Publicar JAR compilado
         uses: actions/upload-artifact@v4
