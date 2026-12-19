@@ -2,7 +2,7 @@ name: Compilar DBC Destruction
 on:
   push:
     paths:
-      - 'DBC-KiDestruction*.zip'
+      - 'dbc-addon.zip'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 jobs:
@@ -15,16 +15,13 @@ jobs:
           distribution: temurin
           java-version: '8'
       - name: Extrair projeto
-        run: |
-          archive=$(find . -maxdepth 1 -name 'DBC-KiDestruction*.zip' | sort -V | tail -1)
-          test -n "$archive"
-          unzip -o "$archive"
+        run: unzip -o dbc-addon.zip
       - name: Instalar Gradle
         run: |
           curl -fL --retry 3 https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
       - name: Corrigir URLs antigas do ForgeGradle
-        working-directory: DBC-KiDestruction
+        working-directory: dbc-addon
         run: |
           python3 - <<'PYFIX'
           import json, urllib.request
@@ -47,10 +44,10 @@ jobs:
               p.write_text(s.replace(r'[\p{InCombiningDiacriticalMarks}]', r'[\\p{InCombiningDiacriticalMarks}]'), encoding='utf-8')
           PYFIX
       - name: Compilar
-        working-directory: DBC-KiDestruction
+        working-directory: dbc-addon
         run: /tmp/gradle-2.14.1/bin/gradle setupCIWorkspace build --stacktrace --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: DBC-KiDestruction-JAR
-          path: DBC-KiDestruction/build/libs/*.jar
+          name: DBCAddon-JAR
+          path: dbc-addon/build/libs/*.jar
           if-no-files-found: error
