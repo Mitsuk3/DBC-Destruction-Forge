@@ -32,15 +32,19 @@ jobs:
           curl -fL --retry 3 https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
 
-      - name: Preparar ambiente ForgeGradle 1.2
+      - name: Atualizar ForgeGradle legado para endpoint HTTPS
         working-directory: DBC-Evolution-1.7.10
         run: |
+          # ForgeGradle 1.2 aponta para o antigo host HTTP da Mojang.
+          # ForgeGradle 2.1 mantém suporte a projetos 1.7.10 e usa os endpoints atuais.
+          sed -i "s/ForgeGradle:1.2-SNAPSHOT/ForgeGradle:2.1-SNAPSHOT/" build.gradle
           echo "rootProject.name = 'DBCEvolution-1.7.10'" > settings.gradle
+          grep -n "ForgeGradle" build.gradle
 
       - name: Compilar e validar JAR
         working-directory: DBC-Evolution-1.7.10
         run: |
-          /tmp/gradle-2.14.1/bin/gradle setupCIWorkspace build --stacktrace --no-daemon
+          /tmp/gradle-2.14.1/bin/gradle build --stacktrace --no-daemon
           JAR="build/libs/DBCEvolution-1.7.10-1.0.0.jar"
           test -s "$JAR"
           jar tf "$JAR" > /tmp/dbcevolution-jar.txt
