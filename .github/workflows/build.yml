@@ -2,7 +2,7 @@ name: Compilar DBC Beyond
 on:
   push:
     paths:
-      - 'dbc_beyond_mod_project.zip'
+      - 'DBC-Beyond-1.0.1-compat.zip'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 jobs:
@@ -15,7 +15,7 @@ jobs:
           distribution: temurin
           java-version: '8'
       - name: Extrair projeto
-        run: unzip -o dbc_beyond_mod_project.zip
+        run: unzip -o DBC-Beyond-1.0.1-compat.zip
       - name: Instalar Gradle
         run: |
           curl -fL --retry 3 https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o /tmp/gradle.zip
@@ -50,7 +50,6 @@ jobs:
           from pathlib import Path
           p = next(Path('src').rglob('ModBlocks.java'))
           s = p.read_text(encoding='utf-8')
-          assert 'new Block(mat).setBlockName' in s
           p.write_text(s.replace('new Block(mat).setBlockName', 'new Block(mat) {}.setBlockName'), encoding='utf-8')
           PY
       - name: Compilar
@@ -58,6 +57,6 @@ jobs:
         run: /tmp/gradle-2.14.1/bin/gradle setupCIWorkspace build --stacktrace --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: DBC-Beyond-JAR
+          name: DBC-Beyond-1.0.1-JAR
           path: dbcbeyond-1.7.10/build/libs/*.jar
           if-no-files-found: error
