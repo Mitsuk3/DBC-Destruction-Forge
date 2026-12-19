@@ -20,8 +20,10 @@ jobs:
 
       - name: Recuperar e validar fontes
         run: |
-          cat dbcspace-src-segment-0.b64 dbcspace-src-frag-0.b64 dbcspace-src-frag-1.b64 dbcspace-src-frag-2.b64 dbcspace-src-frag-3.b64 dbcspace-src-frag-4.b64 dbcspace-src-segment-1.b64 dbcspace-src-segment-2.b64 dbcspace-src-part-1.b64 dbcspace-src-part-2.b64 dbcspace-src-part-3.b64 dbcspace-src-part-4.b64 > /tmp/dbcspace-source.b64
+          cat dbcspace-src-segment-0.b64 dbcspace-src-p0-0.b64 dbcspace-src-next-0.b64 dbcspace-src-next-1.b64 dbcspace-src-next-2.b64 dbcspace-src-next-3.b64 dbcspace-src-next-4.b64 dbcspace-src-segment-1.b64 dbcspace-src-segment-2.b64 dbcspace-src-part-1.b64 dbcspace-src-part-2.b64 dbcspace-src-part-3.b64 dbcspace-src-part-4.b64 > /tmp/dbcspace-source.b64
+          test "$(wc -c < /tmp/dbcspace-source.b64)" -eq 12768
           base64 -d /tmp/dbcspace-source.b64 > /tmp/dbcspace-mod-src.zip
+          test "$(wc -c < /tmp/dbcspace-mod-src.zip)" -eq 9574
           unzip -t /tmp/dbcspace-mod-src.zip
           mkdir -p dbcspace
           unzip -o /tmp/dbcspace-mod-src.zip -d dbcspace
