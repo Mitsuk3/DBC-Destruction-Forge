@@ -48,14 +48,18 @@ jobs:
           grep -n "ForgeGradle" build.gradle
           grep -n "mappings" build.gradle
 
-      - name: Preparar e inspecionar Forge userdev
+      - name: Preparar Forge userdev
         working-directory: DBC-Evolution-1.7.10
         run: |
           /tmp/gradle-2.14.1/bin/gradle extractUserdev --stacktrace --no-daemon
-          echo "Arquivos extraídos pelo ForgeGradle:"
-          find "$HOME/.gradle/caches/minecraft/net/minecraftforge/forge" -maxdepth 6 -type f -printf '%p (%s bytes)\\n' | sort
-          echo "Conteúdo do pacote userdev:"
-          find "$HOME/.gradle/caches" -type f -name '*userdev*.jar' -print -exec jar tf {} \\; | head -250
+          USERDEV="$HOME/.gradle/caches/minecraft/net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/userdev"
+          echo "Conteúdo userdev:"
+          ls -lah "$USERDEV"
+          # O pacote Forge 1.7.10 publica binaries.jar; ForgeGradle 2.1 procura classes.jar.
+          if [ ! -f "$USERDEV/classes.jar" ] && [ -f "$USERDEV/binaries.jar" ]; then
+            cp "$USERDEV/binaries.jar" "$USERDEV/classes.jar"
+          fi
+          test -s "$USERDEV/classes.jar"
 
       - name: Compilar e validar JAR
         working-directory: DBC-Evolution-1.7.10
